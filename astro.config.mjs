@@ -4,6 +4,7 @@ import { loadEnv } from 'vite';
 import fs from 'node:fs';
 import path from 'node:path';
 import { getSite, buildReport } from './src/lib/site.mjs';
+import { lastModByPath } from './src/lib/lastmod.mjs';
 import { readSiteEnv, formatProblems, DEFAULT_SITE_URL } from './src/lib/env.mjs';
 
 const env = { ...loadEnv(process.env.NODE_ENV || 'production', process.cwd(), ''), ...process.env };
@@ -43,6 +44,8 @@ const buildReportIntegration = {
   }
 };
 
+let lastMod; // computed once, from the same data as the pages
+
 export default defineConfig({
   site,
   output: 'static',
@@ -55,6 +58,11 @@ export default defineConfig({
       filter: (page) => {
         const p = new URL(page).pathname;
         return getSite().indexable.some((x) => x.path === p);
+      },
+      serialize: (item) => {
+        lastMod ||= lastModByPath(getSite());
+        const d = lastMod.get(new URL(item.url).pathname);
+        return d ? { ...item, lastmod: d } : item;
       }
     }),
     buildReportIntegration
