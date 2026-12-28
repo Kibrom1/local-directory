@@ -45,7 +45,11 @@ export function describeFee(v) {
   // Plan-based: show the span of the plans, tagged with the plan count.
   const vals = plans.flatMap((p) => [p.numeric.value, p.numeric.min, p.numeric.max]).filter(num);
   const lo = Math.min(...vals), hi = Math.max(...vals);
-  const main = lo === hi ? fmt(v.type, lo) : (v.type === 'flat_usd' ? `${usd(lo)}-${usd(hi)}` : `${lo}-${hi}%`);
+  // A plan with only one end ("from $100") leaves the span open on that side; it must not read as a fixed range.
+  const openTop = plans.some((p) => !num(p.numeric.value) && !num(p.numeric.max));
+  const openBottom = plans.some((p) => !num(p.numeric.value) && !num(p.numeric.min));
+  const main = openTop && openBottom ? 'varies by plan' : openTop ? `from ${fmt(v.type, lo)}` : openBottom ? `up to ${fmt(v.type, hi)}`
+    : lo === hi ? fmt(v.type, lo) : (v.type === 'flat_usd' ? `${usd(lo)}-${usd(hi)}` : `${lo}-${hi}%`);
   return { main, basis, tag: `${plans.length} plan${plans.length === 1 ? '' : 's'}`, plans, minimum, notes: v.notes || null };
 }
 
