@@ -35,6 +35,11 @@ const lede = [
 ].filter(Boolean).join(' ');
 // F9: questions come only from the gaps in our own data: each fee type with no published value becomes one question to ask the company.
 const gapQuestions = fees.length ? FEE_ROWS.filter(([, k]) => !fees.some((f) => describeFee(f[k]))).map(([, k]) => `What is your ${FEE_GUIDES[k].short.toLowerCase()}, and what does it cover?`) : [];
+// Do not promise fees in search results when the page has none.
+const pageName = fees.length ? `${c.name}: fees and service areas` : `${c.name}: service areas and license`;
+const summary = fees.length
+  ? `${c.name}: published fees with sources and dates, license note and service areas in the Columbus, Ohio area.`
+  : `${c.name}: license note, service areas and contact details in the Columbus, Ohio area. No fee data recorded yet.`;
 const correct = `/corrections/?company=${encodeURIComponent(c.name)}`;
 const jsonLd = tier === 'indexable' ? {
   '@context': 'https://schema.org', '@type': 'LocalBusiness', '@id': new URL(Astro.url.pathname, Astro.site).href + '#business',
@@ -44,7 +49,7 @@ const jsonLd = tier === 'indexable' ? {
 } : undefined;
 const toc = [['fees', 'Fees'], ['license', 'License'], ['areas', 'Service areas'], ['services', 'Services and property types'], ['contact', 'Contact'], ['correct', 'Correct or remove']];
 ---
-<Base title={`${c.name}: fees and service areas`} description={`${c.name}: published fees with sources and dates, license note and service areas in the Columbus, Ohio area.`} robots={robots} jsonLd={jsonLd} pageType="company" crumbs={[{ name: c.name }]}>
+<Base title={pageName} description={summary} robots={robots} jsonLd={jsonLd} pageType="company" crumbs={[{ name: c.name }]}>
   <h1>{c.name}</h1>
   {tier === 'placeholder' && <Banner kind="warn" lead="Test data.">This page uses test records and is not indexed.</Banner>}
   <div class="meta spaced">
