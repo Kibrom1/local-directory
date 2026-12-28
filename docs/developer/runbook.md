@@ -8,6 +8,14 @@ Audience: whoever maintains the data. Rules: `docs/BRIEF.md`. Stack: `docs/devel
 3. `npm run freshness`: re-verify anything past 150 days (queue), plan for anything past 180 (shows "last verified N months ago"), fix anything past 365 (dropped from comparison and completeness).
 4. Check the correction queue and the scraper health report (below).
 
+## Weekly rebuild
+Age labels ("last verified N months ago") and the 180 and 365 day rules are applied at build time. `.github/workflows/rebuild.yml` rebuilds the live site every Monday. Set it up once:
+1. In Vercel: the project, Settings, Git, Deploy Hooks. Create a hook for branch `main` and copy its URL. Anyone with the URL can start a build, so treat it as a password.
+2. Run `gh secret set VERCEL_DEPLOY_HOOK` and paste the URL when asked.
+3. Run `gh workflow run "weekly rebuild"`, then check that a new deployment appears in Vercel.
+
+Until the secret exists, each run only shows a warning. A successful run means Vercel accepted the request, not that the build passed. GitHub switches off scheduled workflows in a public repository after 60 days without repository activity; re-enable it on the Actions tab if that happens.
+
 ## Apply a correction
 1. Confirm a public source for the new value (the company's own page or an official record). A fact supplied only by the company needs a `company_submission` source (access_method `company_submission`, robots/ToS `not_applicable`) and is shown as "Provided by the company, DATE".
 2. Edit the JSON in `data/`. Set `captured_date` and `last_verified_date` to the day you checked, `source_id`, and the exact page in `source_url` / `source_urls`. Set fee `verification_status` to `verified_own_site` only if you compared the value with the company's own page; ranges and plans stay ranges and plans.
