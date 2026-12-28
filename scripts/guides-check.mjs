@@ -4,7 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadGuides } from '../src/lib/guides.mjs';
 import { evaluateSite } from '../src/lib/site.mjs';
-import { guideReadiness } from '../src/lib/guide-readiness.mjs';
+import { allGuideReadiness } from '../src/lib/guide-readiness.mjs';
 import { todayIso } from '../src/lib/freshness.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -15,13 +15,7 @@ const site = evaluateSite({ today, prod: true });
 const builtPaths = new Set([...site.indexable.map((p) => p.path), ...site.companyPages.map((p) => p.path), ...site.cityPages.map((p) => p.path), '/', '/about/', '/privacy/', '/corrections/', '/methodology/']);
 const ctx = { today, builtPaths, guideSlugs: new Set(g.guides.map((x) => x.slug)), publishedGuideSlugs: new Set(g.guides.filter((x) => x.status === 'published').map((x) => x.slug)) };
 const parseWarnings = g.warnings.concat(g.errors);
-// Front-matter and structure problems found while loading (for example an H1 in the body) are blockers for that guide.
-const results = g.guides.map((x) => {
-  const r = guideReadiness(x, ctx);
-  for (const w of parseWarnings.filter((y) => y.startsWith(`${x.file}:`))) { const msg = w.slice(x.file.length + 2); if (!r.blockers.includes(msg)) r.blockers.push(msg); }
-  r.ready = r.blockers.length === 0 && r.review.every((v) => /^status is draft/.test(v));
-  return r;
-});
+const results = allGuideReadiness(g, ctx);
 
 if (json) { console.log(JSON.stringify({ today, results, parse_problems: parseWarnings }, null, 2)); process.exit(results.some((r) => r.blockers.length) ? 1 : 0); }
 

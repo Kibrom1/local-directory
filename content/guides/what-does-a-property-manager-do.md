@@ -49,8 +49,6 @@ sources:
 status: draft
 ---
 
-# What does a property manager do for a Columbus rental owner?
-
 A property manager runs the day-to-day business of a rental on the owner's behalf. In practice that means finding and screening tenants, collecting rent and deposits, arranging repairs, and reporting the money back to the owner. Which of those tasks are included, and which are billed separately, differs from company to company, so the management agreement matters more than the job title.
 
 *General information, not legal advice. Last reviewed 2026-11-12.*

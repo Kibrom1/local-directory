@@ -67,7 +67,7 @@ small,.small{font-size:.875rem}
 .finder{display:grid;gap:var(--s3);background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:var(--s4);margin-top:var(--s6);max-width:46rem}
 @media (min-width:40rem){.finder{grid-template-columns:1fr 1fr auto;align-items:end}}
 .finder .field{margin:0}.finder .btn{margin-top:.75rem}
-.city-grid{grid-template-columns:1fr 1fr}.city-card{display:block;min-height:6.5rem;text-decoration:none;color:inherit}
+.city-grid{grid-template-columns:repeat(auto-fill,minmax(9.5rem,1fr))}.city-card{display:block;min-height:6.5rem;text-decoration:none;color:inherit}
 .city-card h3{margin:0 0 var(--s1)}
 .city-card .n{font:600 1.75rem/1 var(--serif);color:var(--primary);display:block}
 .coverage{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:var(--s4) 1.25rem;margin:var(--s6) 0}
@@ -175,7 +175,7 @@ fieldset{border:0;padding:0;margin:0 0 var(--s4)}
 code{font-size:.9em}
 .caveat{font-size:.875rem}
 .mt-6{margin-top:var(--s6)}.mt-8{margin-top:var(--s8)}
-@media (min-width:40rem){.brand small{display:block}.grid.cols-2,.grid.cols-3{grid-template-columns:1fr 1fr}.filters{grid-template-columns:repeat(3,1fr)}}
+@media (min-width:40rem){.brand small{display:block}.grid.cols-3{grid-template-columns:1fr 1fr}.filters{grid-template-columns:repeat(3,1fr)}}
 @media (min-width:48rem){
  .site-header>.wrap{display:flex;align-items:center;justify-content:space-between;gap:var(--s6)}
  .nav-toggle,.js .nav-toggle{display:none}

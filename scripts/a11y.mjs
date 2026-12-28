@@ -20,7 +20,7 @@ const axeVersion = require('axe-core/package.json').version;
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 if (!fs.existsSync(dist)) { console.error(`a11y FAILED: ${dist} does not exist. Run npm run build first.`); process.exit(1); }
 
-const CHROME = [kv.chrome, process.env.CHROME_PATH, '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/usr/bin/chromium-browser'].filter(Boolean).find((p) => fs.existsSync(p));
+const CHROME = [kv.chrome, process.env.CHROME_PATH, '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/usr/bin/chromium-browser', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/Applications/Chromium.app/Contents/MacOS/Chromium'].filter(Boolean).find((p) => fs.existsSync(p));
 const engine = kv.engine || (CHROME ? 'chrome' : 'jsdom');
 
 const MIME = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.xml': 'application/xml', '.txt': 'text/plain', '.wasm': 'application/wasm' };
@@ -80,7 +80,9 @@ async function runChrome() {
       }
       if (p.path === '/fees/') {
         const boxes = await page.$$('#fee-table input[type=checkbox]');
-        if (boxes.length >= 2) { await boxes[0].evaluate((b) => b.click()); await boxes[1].evaluate((b) => b.click()); await page.click('#show-selected'); await scan(page, p.path, 'compare mode, 2 selected', vw); }
+        // Compare is hidden on phones, so this state exists only where its button is shown.
+        const show = await page.$('#show-selected');
+        if (boxes.length >= 2 && show && (await show.isVisible())) { await boxes[0].evaluate((b) => b.click()); await boxes[1].evaluate((b) => b.click()); await page.click('#show-selected'); await scan(page, p.path, 'compare mode, 2 selected', vw); }
       }
       if (p.path === '/search/') {
         const input = await page.$('.pagefind-ui__search-input');

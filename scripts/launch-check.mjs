@@ -9,7 +9,7 @@ import { evaluateSite } from '../src/lib/site.mjs';
 import { analyze } from '../src/lib/analysis.mjs';
 import { todayIso } from '../src/lib/freshness.mjs';
 import { loadGuides } from '../src/lib/guides.mjs';
-import { guideReadiness } from '../src/lib/guide-readiness.mjs';
+import { allGuideReadiness } from '../src/lib/guide-readiness.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const today = todayIso();
@@ -46,7 +46,7 @@ if (A.license_route.status !== 'available') add('warning', 'owner', 'License ver
 const g = loadGuides(path.join(root, 'content', 'guides'), { today });
 const builtPaths = new Set([...site.indexable.map((p) => p.path), ...site.companyPages.map((p) => p.path), ...site.cityPages.map((p) => p.path)]);
 const ctx = { today, builtPaths, guideSlugs: new Set(g.guides.map((x) => x.slug)), publishedGuideSlugs: new Set(g.guides.filter((x) => x.status === 'published').map((x) => x.slug)) };
-const drafts = g.guides.filter((x) => x.status !== 'published').map((x) => guideReadiness(x, ctx));
+const drafts = allGuideReadiness(g, ctx).filter((r) => r.status !== 'published');
 if (drafts.length) add('warning', 'owner / editor', `${drafts.length} draft guides unpublished (${drafts.filter((d) => d.blockers.length).length} have blockers)`, 'npm run guides:check lists what blocks each one.');
 
 if (asJson) { console.log(JSON.stringify({ as_of: today, blockers: items.filter((i) => i.level === 'BLOCKER').length, items }, null, 2)); process.exit(items.some((i) => i.level === 'BLOCKER') ? 1 : 0); }

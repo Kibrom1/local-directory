@@ -2,6 +2,8 @@
 
 Free static directory of property management companies in the Columbus, OH metro. Astro (static) + JSON data + Pagefind. No database, no backend. See `docs/BRIEF.md` for rules and `docs/developer/adr-001-stack.md` for the stack decision.
 
+How changes are made (AI-DLC): `docs/ai-dlc/workflow.md`; agents start at `AGENTS.md`.
+
 ## Setup
 ```
 npm install

@@ -24,3 +24,7 @@ jobs:
       - run: npm run validate
       - run: npm test
       - run: npm run build
+      - run: npm run check:site
+      - run: npm run check:contrast
+      - run: npm run check:weight
+      - run: npm run check:a11y

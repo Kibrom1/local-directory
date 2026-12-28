@@ -63,3 +63,18 @@ export function guideReadiness(g, ctx) {
 
   return { slug: g.slug, file: g.file, status: g.status, blockers, review, advice: adviceHits, words: words(body), sources: (g.sources || []).length, data_links: dataLinks.length, ready: blockers.length === 0 && review.every((r) => /^status is draft/.test(r)) };
 }
+
+// Readiness of every loaded guide, with the loader's front-matter and structure problems counted as blockers.
+// guides:check and launch:check both use this so they cannot disagree.
+export function allGuideReadiness(loaded, ctx) {
+  const problems = loaded.warnings.concat(loaded.errors);
+  return loaded.guides.map((x) => {
+    const r = guideReadiness(x, ctx);
+    for (const w of problems.filter((y) => y.startsWith(`${x.file}:`))) {
+      const msg = w.slice(x.file.length + 2);
+      if (!r.blockers.includes(msg)) r.blockers.push(msg);
+    }
+    r.ready = r.blockers.length === 0 && r.review.every((v) => /^status is draft/.test(v));
+    return r;
+  });
+}

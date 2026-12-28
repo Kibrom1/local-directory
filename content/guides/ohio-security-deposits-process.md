@@ -22,8 +22,6 @@ sources:
 status: draft
 ---
 
-# How security deposits are handled under Ohio law: a process overview
-
 Ohio's security deposit rules are in a single statute, Ohio Revised Code section 5321.16. In short, the statute covers three things: interest on larger deposits, an itemized written notice for any deduction, and a 30-day window to return what is owed. This page describes the process in plain language and links to the primary source. Read the statute itself before acting on anything here.
 
 **This is general information and not legal advice.** It describes what the statute says on the date shown and may not cover your situation. The primary source is [Ohio Revised Code 5321.16](https://codes.ohio.gov/ohio-revised-code/section-5321.16). For questions about your own deposit, consult the statute directly or a qualified professional.
