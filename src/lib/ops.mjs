@@ -34,10 +34,12 @@ export function parseCsv(text) {
 export function correctionsQueue(rows, today) {
   return rows.filter((r) => (r.status || 'open').toLowerCase() !== 'closed').map((r) => {
     const age = daysBetween(r.received_date, today);
+    // A date the queue cannot read would otherwise never come due.
+    const badDate = !/^\d{4}-\d{2}-\d{2}$/.test(r.received_date || '') || Number.isNaN(age);
     const ackDue = !r.acknowledged_date && businessDaysBetween(r.received_date, today) > SLA.acknowledgeBusinessDays;
     const removal = (r.type || '').toLowerCase() === 'remove';
     const applyDue = !r.applied_date && (removal ? businessDaysBetween(r.received_date, today) > SLA.removalBusinessDays : age > SLA.applyDays);
-    return { id: r.id, type: r.type, company: r.company, received: r.received_date, age_days: age, status: r.status || 'open', needs: [!r.acknowledged_date ? 'acknowledge' : null, !r.applied_date ? (removal ? 'remove at next deploy' : 'apply or close') : null].filter(Boolean), overdue: [ackDue ? `acknowledgement overdue (${SLA.acknowledgeBusinessDays} business days)` : null, applyDue ? (removal ? `removal overdue (${SLA.removalBusinessDays} business days)` : `apply overdue (${SLA.applyDays} days)`) : null].filter(Boolean) };
+    return { id: r.id, type: r.type, company: r.company, received: r.received_date, age_days: age, status: r.status || 'open', needs: [!r.acknowledged_date ? 'acknowledge' : null, !r.applied_date ? (removal ? 'remove at next deploy' : 'apply or close') : null].filter(Boolean), overdue: badDate ? ['received_date missing or not YYYY-MM-DD'] : [ackDue ? `acknowledgement overdue (${SLA.acknowledgeBusinessDays} business days)` : null, applyDue ? (removal ? `removal overdue (${SLA.removalBusinessDays} business days)` : `apply overdue (${SLA.applyDays} days)`) : null].filter(Boolean) };
   }).sort((a, b) => b.overdue.length - a.overdue.length || b.age_days - a.age_days);
 }
 

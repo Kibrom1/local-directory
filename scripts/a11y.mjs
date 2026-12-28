@@ -68,6 +68,13 @@ async function runChrome() {
       await page.goto(base + p.path, { waitUntil: 'networkidle0' });
       if (p.path === '/search/') { await page.waitForSelector('.pagefind-ui__search-input', { timeout: 5000 }).catch(() => {}); }
       await scan(page, p.path, 'default', vw);
+      // System fonts differ by platform. Repeat the narrow layout in a wide one, so an overflow seen on Linux also shows on a Mac.
+      if (vw === 320) {
+        await page.addStyleTag({ content: ':root{--font:Verdana,"DejaVu Sans",sans-serif;--serif:Verdana,"DejaVu Sans",serif}' });
+        await scan(page, p.path, 'wide fonts', vw);
+        await page.goto(base + p.path, { waitUntil: 'networkidle0' });
+        if (p.path === '/search/') { await page.waitForSelector('.pagefind-ui__search-input', { timeout: 5000 }).catch(() => {}); }
+      }
       if (vw === 320) {
         const toggle = await page.$('.nav-toggle');
         if (toggle && p.path === '/') { await toggle.click(); await scan(page, p.path, 'mobile menu open', vw); }

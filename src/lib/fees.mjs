@@ -45,7 +45,11 @@ export function describeFee(v) {
   // Plan-based: show the span of the plans, tagged with the plan count.
   const vals = plans.flatMap((p) => [p.numeric.value, p.numeric.min, p.numeric.max]).filter(num);
   const lo = Math.min(...vals), hi = Math.max(...vals);
-  const main = lo === hi ? fmt(v.type, lo) : (v.type === 'flat_usd' ? `${usd(lo)}-${usd(hi)}` : `${lo}-${hi}%`);
+  // A plan with only one end ("from $100") leaves the span open on that side; it must not read as a fixed range.
+  const openTop = plans.some((p) => !num(p.numeric.value) && !num(p.numeric.max));
+  const openBottom = plans.some((p) => !num(p.numeric.value) && !num(p.numeric.min));
+  const main = openTop && openBottom ? 'varies by plan' : openTop ? `from ${fmt(v.type, lo)}` : openBottom ? `up to ${fmt(v.type, hi)}`
+    : lo === hi ? fmt(v.type, lo) : (v.type === 'flat_usd' ? `${usd(lo)}-${usd(hi)}` : `${lo}-${hi}%`);
   return { main, basis, tag: `${plans.length} plan${plans.length === 1 ? '' : 's'}`, plans, minimum, notes: v.notes || null };
 }
 
@@ -102,7 +106,7 @@ export function feeBadge(f, today, flagDays) {
   const date = human ? f.human_verified_date : f.last_verified_date;
   const age = ageDays(f.last_verified_date, today);
   if (age > flagDays) {
-    const n = monthsBetween(f.last_verified_date, today);
+    const n = monthsBetween(date, today); // the date the label talks about, which may be older than the last re-read
     return { kind: 'stale', text: human ? `Checked by a person ${n} months ago` : `Read from the company's website by our tool ${n} months ago`, age, method: human ? 'human_compared' : 'agent_read' };
   }
   return { kind: 'ok', text: (human ? VERIFICATION_LABELS.human_compared : VERIFICATION_LABELS.agent_read)(fmtDate(date)), age, method: human ? 'human_compared' : 'agent_read' };

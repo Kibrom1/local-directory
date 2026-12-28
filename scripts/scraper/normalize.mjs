@@ -6,7 +6,18 @@ import { matchSuppression } from './suppression.mjs';
 const FEE_FIELDS = ['management_pct', 'flat_fee', 'leasing_fee', 'renewal_fee'];
 const clone = (x) => JSON.parse(JSON.stringify(x));
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-const primary = (v) => (!v ? null : typeof v.value === 'number' ? v.value : typeof v.min === 'number' ? v.min : (v.plans || []).find((p) => typeof p.value === 'number')?.value ?? null);
+// Lowest and highest published number, over the value, the range ends and every plan.
+const extent = (v) => {
+  const n = !v ? [] : [v, ...(v.plans || [])].flatMap((o) => [o.value, o.min, o.max]).filter((x) => typeof x === 'number');
+  return n.length ? [Math.min(...n), Math.max(...n)] : null;
+};
+// Largest relative change at either end, in percent. Null when there is nothing to compare.
+export function changePct(before, after) {
+  const b = extent(before); const a = extent(after);
+  if (!b || !a) return null;
+  const moves = [0, 1].filter((i) => b[i] !== 0).map((i) => Math.abs(a[i] - b[i]) / b[i] * 100);
+  return moves.length ? Math.max(...moves) : null;
+}
 const slugify = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const nextNum = (rows, prefix) => rows.reduce((m, r) => { const x = r.id.match(new RegExp(`^${prefix}_(\\d+)$`)); return x ? Math.max(m, +x[1]) : m; }, 0) + 1;
 
@@ -91,10 +102,9 @@ export function proposeChanges({ candidates, data, source, today, schemaDir, exp
           continue;
         }
         if (after !== null && !same(before, after)) {
-          const pb = primary(before); const pa = primary(after);
-          const pct = pb && pa ? Math.abs(pa - pb) / pb * 100 : null;
+          const pct = changePct(before, after);
           const flagged = pct !== null && pct > anomalyPct;
-          if (flagged) anomalies.push({ kind: 'fee_change_over_limit', company_id: co.id, detail: `${k} changed ${pct.toFixed(0)}% (${pb} to ${pa}); limit ${anomalyPct}%` });
+          if (flagged) anomalies.push({ kind: 'fee_change_over_limit', company_id: co.id, detail: `${k} changed ${pct.toFixed(0)}% (${JSON.stringify(extent(before))} to ${JSON.stringify(extent(after))}); limit ${anomalyPct}%` });
           changes.push({ op: 'modify', file: 'fee-schedules', company_id: co.id, label: co.name, field: `${row.id}.${k}`, before, after, ...prov(url, capturedDate), flagged, flag_reason: flagged ? `change over ${anomalyPct}%` : undefined });
           row[k] = after; changedAny = true;
         }

@@ -154,3 +154,12 @@ test('TLS verification is never disabled in the scraper code', () => {
     assert.ok(!/NODE_TLS_REJECT_UNAUTHORIZED|rejectUnauthorized|setGlobalDispatcher|insecure/i.test(src), file);
   }
 });
+
+test('a cached redirected page is not served once robots.txt disallows where it came from', async () => {
+  const routes = { [ROBOTS]: { body: '' }, 'https://example-pm.test/old': { status: 301, headers: { location: '/new' } }, 'https://example-pm.test/new': { body: 'N' } };
+  const { f, advance } = harness(routes, { cacheTtlMs: 10 * 24 * 3600 * 1000 });
+  assert.equal((await f.fetch('https://example-pm.test/old', { source })).body, 'N');
+  routes[ROBOTS] = { body: 'User-agent: *\nDisallow: /new\n' };
+  advance(25 * 3600 * 1000); // robots.txt is re-read after a day
+  await assert.rejects(f.fetch('https://example-pm.test/old', { source }), RobotsDisallowedError);
+});

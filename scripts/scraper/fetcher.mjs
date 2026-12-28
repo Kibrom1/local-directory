@@ -124,28 +124,37 @@ export class PoliteFetcher {
   }
   writeCache(url, rec) { const f = this.cachePath(url); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify(rec)); }
 
+  // Throws unless this address may be fetched for the source. Returns the robots.txt that allowed it.
+  async checkUrl(url, source) {
+    const sup = urlSuppressed(url, this.suppression);
+    if (sup) throw new SuppressedError(url, sup);
+    if (!onSource(url, source)) throw new OffSourceError(url, source);
+    const robots = await this.robotsFor(url);
+    const u = new URL(url);
+    if (!isAllowed(robots.parsed, this.agentToken, `${u.pathname}${u.search}`)) throw new RobotsDisallowedError(url);
+    return robots;
+  }
+
   // Fetch one URL on behalf of an approved source.
   async fetch(url, { source }) {
     assertAllowed(source, { today: this.today || undefined });
     if (!/^https?:$/.test(new URL(url).protocol)) throw new FetchError(`unsupported protocol for ${url}`);
     let current = url;
     for (let hop = 0; hop <= this.maxRedirects; hop++) {
-      const sup = urlSuppressed(current, this.suppression);
-      if (sup) throw new SuppressedError(current, sup);
-      if (!onSource(current, source)) throw new OffSourceError(current, source);
       // robots.txt is checked before the cache is used, so a cached page is never served for a path robots.txt now disallows
       // and robots changes are noticed even on cache hits (robots.txt itself is cached in memory for robotsTtlMs).
-      const robots = await this.robotsFor(current);
-      const u = new URL(current);
-      if (!isAllowed(robots.parsed, this.agentToken, `${u.pathname}${u.search}`)) throw new RobotsDisallowedError(current);
+      const robots = await this.checkUrl(current, source);
+      // Only the address asked for is looked up: a cached entry may hold a page reached by redirect, so its final address is
+      // checked again below (suppression, source, robots.txt) before it is served.
       const cached = this.readCache(current);
+      if (cached && cached.finalUrl !== current) await this.checkUrl(cached.finalUrl, source);
       if (cached) { this.stats.cacheHits++; return { url, finalUrl: cached.finalUrl, status: cached.status, contentType: cached.contentType, body: cached.body, fromCache: true, fetchedAt: new Date(cached.fetchedAtMs).toISOString() }; }
       const res = await this.request(current, { delaySec: crawlDelay(robots.parsed, this.agentToken) });
       if (res.status >= 300 && res.status < 400 && res.headers.get('location')) { try { await res.body?.cancel?.(); } catch { /* ignore */ } current = new URL(res.headers.get('location'), current).href; continue; }
       const text = await readCapped(res, this.maxBytes, current);
       const contentType = res.headers.get('content-type') || null;
       const rec = { finalUrl: current, status: res.status, contentType, body: text, fetchedAtMs: this.now() };
-      if (res.status === 200) this.writeCache(url === current ? current : url, rec);
+      if (res.status === 200) this.writeCache(url, rec);
       return { url, finalUrl: current, status: res.status, contentType, body: text, fromCache: false, fetchedAt: new Date(rec.fetchedAtMs).toISOString() };
     }
     throw new FetchError(`too many redirects for ${url}`);
