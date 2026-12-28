@@ -1,6 +1,6 @@
 # Runbook: data, gates and scraper
 
-Audience: whoever maintains the data. Rules: `docs/BRIEF.md`. Stack: `docs/developer/adr-001-stack.md`. Gate rules: `docs/pm/prd.md` section 10. All commands run from the repo root; Node 22.
+Audience: whoever maintains the data. Rules: `docs/BRIEF.md`. Stack: `docs/developer/adr-001-stack.md`. Gate rules: `docs/pm/prd.md` section 10. All commands run from the repo root; Node 22.23.4 or newer.
 
 ## Weekly check (15 minutes)
 1. `npm run validate` must pass. `npm run validate:strict` shows what still blocks launch (sources used with ToS or robots not reviewed, placeholder records).
