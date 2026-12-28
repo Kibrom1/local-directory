@@ -106,7 +106,7 @@ export function feeBadge(f, today, flagDays) {
   const date = human ? f.human_verified_date : f.last_verified_date;
   const age = ageDays(f.last_verified_date, today);
   if (age > flagDays) {
-    const n = monthsBetween(f.last_verified_date, today);
+    const n = monthsBetween(date, today); // the date the label talks about, which may be older than the last re-read
     return { kind: 'stale', text: human ? `Checked by a person ${n} months ago` : `Read from the company's website by our tool ${n} months ago`, age, method: human ? 'human_compared' : 'agent_read' };
   }
   return { kind: 'ok', text: (human ? VERIFICATION_LABELS.human_compared : VERIFICATION_LABELS.agent_read)(fmtDate(date)), age, method: human ? 'human_compared' : 'agent_read' };
