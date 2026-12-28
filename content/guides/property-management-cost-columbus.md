@@ -49,8 +49,6 @@ sources:
 status: draft
 ---
 
-# What does property management cost in Columbus, Ohio?
-
 Property managers in the Columbus area price their work as a monthly fee, either a percentage of rent or a flat dollar amount, plus separate one-time charges for finding a tenant and renewing a lease. The ranges below come from nine companies that publish prices on their own websites. They are companies we reviewed, not a market average or a survey, and companies that do not publish prices are not represented.
 
 *General information. Figures captured 2026-11-11 from each company's own site; check the company before relying on them.*

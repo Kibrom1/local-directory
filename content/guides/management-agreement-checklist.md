@@ -34,8 +34,6 @@ sources:
 status: draft
 ---
 
-# What to look for in a property management agreement
-
 A management agreement is the document that turns a company's marketing into obligations. Before you sign, check four things: what the company will do, what it will charge, how your money is handled, and how you can leave. This page is a reading checklist for owners. It is not a template and it is not legal advice.
 
 *General information, not legal advice. For questions about a specific contract, a qualified professional can review it. Last reviewed 2026-11-12.*

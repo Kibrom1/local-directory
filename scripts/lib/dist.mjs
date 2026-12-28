@@ -18,6 +18,7 @@ export function urlPath(dist, file) {
 }
 
 export function loadPages(dist) {
+  if (!fs.existsSync(dist)) { console.error(`${dist} does not exist. Run npm run build first.`); process.exit(1); }
   const files = walk(dist).filter((f) => f.endsWith('.html') && !f.includes(`${path.sep}pagefind${path.sep}`));
   return files.sort().map((file) => {
     const html = fs.readFileSync(file, 'utf8');

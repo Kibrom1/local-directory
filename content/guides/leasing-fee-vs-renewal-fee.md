@@ -43,8 +43,6 @@ sources:
 status: draft
 ---
 
-# Leasing fee vs renewal fee: what is the difference?
-
 A leasing fee, also called a tenant placement fee, is a one-time charge when a manager finds and places a new tenant. A renewal fee is a one-time charge when an existing tenant signs a new lease. They are separate line items, and a management agreement can include one, both, or neither.
 
 *General information. Company figures captured 2026-11-11 from each company's own website.*

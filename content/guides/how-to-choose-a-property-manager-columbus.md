@@ -25,8 +25,6 @@ sources:
 status: draft
 ---
 
-# How to choose a property manager in Columbus, Ohio
-
 Choosing a manager comes down to three things: whether the company is licensed to do the work, how it handles your money, and whether its fees and duties are written down clearly. This guide lists the questions to ask and shows where the state of Ohio lets you check a license. It does not rank or recommend any company.
 
 *General information, not legal advice. Last reviewed 2026-11-12.*

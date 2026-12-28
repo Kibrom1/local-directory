@@ -5,11 +5,11 @@
 --warn-bg:#fff1cc;--warn-ink:#5a3b00;--warn-line:#8a5a00;--ok-bg:#e3f2e9;--ok-ink:#0d5530;--bad-bg:#fbe9e6;--bad-ink:#9b1c10;--info-bg:#e6eff6;--info-ink:#16202a;
 --unk-bg:#efece4;--foot-bg:#14202b;--foot-ink:#e8ebef;--foot-link:#ffffff;--on-primary:#ffffff;--primary-press:#0a3a5a;
 --card:#ffffff;
---font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--serif:ui-serif,"Iowan Old Style","Palatino Linotype",Georgia,serif;
+--font:system-ui,-apple-system,sans-serif;--serif:ui-serif,"Iowan Old Style","Palatino Linotype",Georgia,serif;
 --s1:.25rem;--s2:.5rem;--s3:.75rem;--s4:1rem;--s6:1.5rem;--s8:2rem;--r:.625rem;--r-sm:.375rem;--max:70rem}
 *{box-sizing:border-box}
 html{color-scheme:light dark;-webkit-text-size-adjust:100%;scroll-padding-top:5rem}
-body{margin:0;font:1rem/1.6 var(--font);color:var(--ink);background:var(--bg)}
+body{overflow-wrap:break-word;margin:0;font:1rem/1.6 var(--font);color:var(--ink);background:var(--bg)}
 a{color:var(--primary);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.18em}
 a:hover{text-decoration-thickness:2px}
 :focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:3px}
@@ -67,7 +67,7 @@ small,.small{font-size:.875rem}
 .finder{display:grid;gap:var(--s3);background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:var(--s4);margin-top:var(--s6);max-width:46rem}
 @media (min-width:40rem){.finder{grid-template-columns:1fr 1fr auto;align-items:end}}
 .finder .field{margin:0}.finder .btn{margin-top:.75rem}
-.city-grid{grid-template-columns:1fr 1fr}.city-card{display:block;min-height:6.5rem;text-decoration:none;color:inherit}
+.city-grid{grid-template-columns:repeat(auto-fill,minmax(9.5rem,1fr))}.city-card{display:block;min-height:6.5rem;text-decoration:none;color:inherit}
 .city-card h3{margin:0 0 var(--s1)}
 .city-card .n{font:600 1.75rem/1 var(--serif);color:var(--primary);display:block}
 .coverage{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:var(--s4) 1.25rem;margin:var(--s6) 0}
@@ -129,7 +129,7 @@ fieldset{border:0;padding:0;margin:0 0 var(--s4)}
 @media (min-width:48rem){.snap{grid-template-columns:repeat(4,1fr)}}
 /* fee table: cards on mobile, a real table from 48rem */
 .fee-wrap{margin:0 0 var(--s4);position:relative}
-.fee-table{width:100%;border-collapse:collapse}
+.fee-table{width:100%;border-collapse:collapse;table-layout:fixed}
 .fee-table caption{text-align:left;font-weight:600;padding:var(--s2) 0}
 .fee-table thead{position:absolute;left:-9999px}
 .fee-table tr{display:block;border:1px solid var(--line);border-radius:var(--r);background:var(--card);padding:var(--s3) var(--s4);margin-bottom:var(--s3)}
@@ -175,7 +175,7 @@ fieldset{border:0;padding:0;margin:0 0 var(--s4)}
 code{font-size:.9em}
 .caveat{font-size:.875rem}
 .mt-6{margin-top:var(--s6)}.mt-8{margin-top:var(--s8)}
-@media (min-width:40rem){.brand small{display:block}.grid.cols-2,.grid.cols-3{grid-template-columns:1fr 1fr}.filters{grid-template-columns:repeat(3,1fr)}}
+@media (min-width:40rem){.brand small{display:block}.grid.cols-3{grid-template-columns:1fr 1fr}.filters{grid-template-columns:repeat(3,1fr)}}
 @media (min-width:48rem){
  .site-header>.wrap{display:flex;align-items:center;justify-content:space-between;gap:var(--s6)}
  .nav-toggle,.js .nav-toggle{display:none}
@@ -185,17 +185,17 @@ code{font-size:.9em}
  .result .facts{grid-template-columns:repeat(4,1fr)}
  .fee-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--card)}
  .fee-table caption{padding:var(--s3) var(--s4)}
- .fee-table{border-collapse:separate;border-spacing:0;min-width:62rem}
+ .fee-table{table-layout:auto;border-collapse:separate;border-spacing:0;min-width:62rem}
  .fee-table thead{position:static}
  .fee-table tr{display:table-row;border:0;border-radius:0;background:none;padding:0;margin:0}
  .fee-table th,.fee-table td,.fee-table th[scope=row]{display:table-cell;padding:.85rem .7rem;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
  .fee-table .lbl{display:none}
  .fee-table .v{text-align:left}
- .fee-table td.how{display:table-cell;min-width:10rem}.fee-table th[scope=row]{max-width:14rem;overflow-wrap:anywhere}
+ .fee-table td.how{display:table-cell;min-width:10rem}
  .fee-table thead th{background:var(--surface);border-bottom:1px solid var(--ui);font-size:.8125rem;font-weight:600;color:var(--muted)}
  .fee-table thead tr.grp th{text-align:center;color:var(--ink);letter-spacing:.03em;text-transform:uppercase;font-size:.6875rem;border-bottom:1px solid var(--line)}
  .fee-table .sep{border-left:1px solid var(--line)}
- .fee-table th[scope=row]{min-width:13rem;font-weight:400}
+ .fee-table th[scope=row]{min-width:13rem;max-width:14rem;overflow-wrap:anywhere;font-weight:400}
  .fee-table th[scope=row] a{font-weight:600}
  .fee-table tbody tr:last-child>*{border-bottom:0}
  .fee-table tbody tr:hover>*{background:var(--surface)}

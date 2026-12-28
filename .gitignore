@@ -7,3 +7,4 @@ reports/
 !.env.example
 snapshots/
 .cache/
+.DS_Store
