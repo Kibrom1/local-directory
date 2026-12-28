@@ -1,0 +1,26 @@
+name: weekly rebuild
+
+# "Last verified N months ago" labels and the 180 and 365 day rules are worked out when the site is built, so the site
+# has to be rebuilt even when nothing changes. Setup: docs/developer/runbook.md, "Weekly rebuild".
+on:
+  schedule:
+    - cron: '17 11 * * 1' # Mondays 11:17 UTC
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ask Vercel to rebuild the live site
+        env:
+          HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "::warning::VERCEL_DEPLOY_HOOK is not set, so nothing was rebuilt. See docs/developer/runbook.md, Weekly rebuild."
+            exit 0
+          fi
+          curl --fail --silent --show-error --retry 3 --max-time 30 --request POST --output /dev/null "$HOOK"
+          echo "Rebuild requested."
