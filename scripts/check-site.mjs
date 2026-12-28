@@ -81,6 +81,7 @@ for (const p of real) {
     if (/^\/company\//.test(p.path)) need.push('LocalBusiness');
     if (/^\/guides\/.+/.test(p.path) || /^\/fee-guide\/.+/.test(p.path)) need.push('Article');
     if (/^\/city\//.test(p.path)) need.push('ItemList');
+    if (p.path === '/fees/') need.push('Dataset');
     for (const t of need) if (!types.includes(t)) err(`${p.path}: indexable page is missing ${t} JSON-LD`);
   } else {
     if (!/noindex/.test(p.robots)) err(`${p.path}: robots meta unexpected`);
