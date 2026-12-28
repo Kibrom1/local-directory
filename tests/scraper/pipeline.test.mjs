@@ -221,3 +221,12 @@ test('health: success rate, parse-failure increase, stale rule', () => {
   recordRun(f, run({}));
   assert.equal(isStale(loadHistory(f).s), false);
 });
+
+test('normalize: a large change to the upper end of a range or to a plan is flagged', async () => {
+  const { changePct } = await import('../../scripts/scraper/normalize.mjs');
+  assert.equal(changePct({ min: 8, max: 10 }, { min: 8, max: 20 }), 100);
+  assert.equal(changePct({ plans: [{ value: 100 }, { value: 200 }] }, { plans: [{ value: 100 }, { value: 300 }] }), 50);
+  assert.equal(changePct({ max: 100 }, { max: 200 }), 100);
+  assert.equal(changePct({ value: 8 }, { value: 9 }), 12.5);
+  assert.equal(changePct(null, { value: 9 }), null);
+});
