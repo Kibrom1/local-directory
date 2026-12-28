@@ -118,7 +118,7 @@
   },
   "typography": {
     "family": {
-      "sans": "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
+      "sans": "system-ui, -apple-system, sans-serif",
       "note": "System fonts only: no web-font request, no layout shift."
     },
     "scale": {
