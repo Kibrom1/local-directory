@@ -69,7 +69,10 @@ for (const p of real) {
     const desc = d.querySelector('meta[name="description"]')?.getAttribute('content')?.trim();
     if (!desc) err(`${p.path}: indexable page has no meta description`);
     else { if (desc.length < 50 || desc.length > 175) warn(`${p.path}: description is ${desc.length} characters (aim for 50 to 160)`); descs.set(desc, [...(descs.get(desc) || []), p.path]); }
-    if (title && title.length > 70) warn(`${p.path}: title is ${title.length} characters (aim for 60 or fewer)`);
+    const og = (k) => d.querySelector(`meta[property="og:${k}"]`)?.getAttribute('content');
+    if (!og('title')) err(`${p.path}: indexable page has no og:title`);
+    if (og('url') !== canon) err(`${p.path}: og:url differs from the canonical link`);
+    if (title && title.length > 60) warn(`${p.path}: title is ${title.length} characters (aim for 60 or fewer)`);
     if (title) titles.set(title, [...(titles.get(title) || []), p.path]);
     const types = ldTypes(p);
     const need = [];
@@ -78,6 +81,7 @@ for (const p of real) {
     if (/^\/company\//.test(p.path)) need.push('LocalBusiness');
     if (/^\/guides\/.+/.test(p.path) || /^\/fee-guide\/.+/.test(p.path)) need.push('Article');
     if (/^\/city\//.test(p.path)) need.push('ItemList');
+    if (p.path === '/fees/') need.push('Dataset');
     for (const t of need) if (!types.includes(t)) err(`${p.path}: indexable page is missing ${t} JSON-LD`);
   } else {
     if (!/noindex/.test(p.robots)) err(`${p.path}: robots meta unexpected`);

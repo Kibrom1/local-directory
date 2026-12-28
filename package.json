@@ -3,17 +3,20 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=22.23.4"
+  },
   "scripts": {
     "validate": "node scripts/validate.mjs",
     "dev": "astro dev",
-    "build": "npm run validate && astro build && pagefind --site dist",
+    "build": "node scripts/preflight.mjs && npm run validate && astro build && pagefind --site dist",
     "preview": "astro preview",
     "validate:strict": "node scripts/validate.mjs --strict",
     "freshness": "node scripts/freshness.mjs",
     "report": "node scripts/report.mjs",
     "test": "node --test \"tests/**/*.test.mjs\"",
     "scraper:run": "node scripts/scraper/run.mjs",
-    "build:strict": "npm run validate:strict && STRICT_BUILD=1 astro build && pagefind --site dist && node scripts/check-site.mjs --strict",
+    "build:strict": "node scripts/preflight.mjs && npm run validate:strict && STRICT_BUILD=1 astro build && pagefind --site dist && node scripts/check-site.mjs --strict",
     "check:site": "node scripts/check-site.mjs",
     "check:a11y": "node scripts/a11y.mjs",
     "check:contrast": "node scripts/contrast.mjs",

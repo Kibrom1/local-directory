@@ -8,7 +8,7 @@ import { spawnSync } from 'node:child_process';
 import { root } from './helpers.mjs';
 
 const ORIGIN = 'https://pm.test.invalid';
-const page = ({ p, title = 'A title', desc = 'A description that is long enough to be a useful meta description for this test page.', robots, canon = true, body = '', ld = null, h1 = 'Heading', pagefind = true }) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${title}</title>${desc ? `<meta name="description" content="${desc}">` : ''}${canon ? `<link rel="canonical" href="${ORIGIN}${p}">` : ''}${robots ? `<meta name="robots" content="${robots}">` : ''}${ld ? `<script type="application/ld+json">${JSON.stringify(ld)}</script>` : ''}</head><body><main ${pagefind && !robots ? 'data-pagefind-body' : ''}><h1>${h1}</h1>${body}</main><footer><a href="/corrections/">Correct</a></footer></body></html>`;
+const page = ({ p, title = 'A title', desc = 'A description that is long enough to be a useful meta description for this test page.', robots, canon = true, body = '', ld = null, h1 = 'Heading', pagefind = true }) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${title}</title>${desc ? `<meta name="description" content="${desc}">` : ''}${canon ? `<link rel="canonical" href="${ORIGIN}${p}">` : ''}<meta property="og:title" content="${title}"><meta property="og:url" content="${ORIGIN}${p}">${robots ? `<meta name="robots" content="${robots}">` : ''}${ld ? `<script type="application/ld+json">${JSON.stringify(ld)}</script>` : ''}</head><body><main ${pagefind && !robots ? 'data-pagefind-body' : ''}><h1>${h1}</h1>${body}</main><footer><a href="/corrections/">Correct</a></footer></body></html>`;
 const WEBSITE = { '@context': 'https://schema.org', '@type': 'WebSite' };
 const CRUMBS = { '@context': 'https://schema.org', '@type': 'BreadcrumbList' };
 
@@ -76,4 +76,9 @@ test('strict mode fails when the corrections page has neither a form nor a mailt
   const strict = run(makeDist(dead), '--strict');
   assert.equal(strict.status, 1);
   assert.match(strict.stderr, /no form and no mailto fallback/);
+});
+
+test('an indexable page needs social tags that match its canonical link', () => {
+  const html = page({ p: '/about/', ld: CRUMBS }).replace('<meta property="og:url" content="', '<meta property="og:url" content="https://wrong.example');
+  assert.match(run(makeDist({ '/about/': html })).stderr, /og:url differs/);
 });

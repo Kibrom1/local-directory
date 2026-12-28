@@ -4,6 +4,7 @@ import Banner from '../../components/Banner.astro';
 import FeeTable from '../../components/FeeTable.astro';
 import { getSite } from '../../lib/site.mjs';
 import { SITE_NAME } from '../../lib/brand.mjs';
+import { readSiteEnv } from '../../lib/env.mjs';
 import { buildFeeRows } from '../../lib/feetable.mjs';
 import { EXAMPLE_RENT } from '../../lib/estimate.mjs';
 import { FEE_GUIDES } from '../../lib/feeguides.mjs';
@@ -22,8 +23,17 @@ const flag = s.quality.freshness.displayFlagDays;
 const droppedOld = s.data['fee-schedules'].filter((f) => s.quality.verifiedFeeStatuses.includes(f.verification_status) && !s.fresh(f.last_verified_date)).length;
 const guides = s.planned.filter((p) => p.type === 'fee-guide' && p.eligible);
 const ptPages = s.planned.filter((p) => p.type === 'property-type' && p.eligible);
+// Describes the CSV and JSON downloads linked below, so dataset search can find them.
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const newest = s.feeRowsShown.map((f) => f.last_verified_date).sort().at(-1);
+const jsonLd = {
+  '@context': 'https://schema.org', '@type': 'Dataset', name: `${SITE_NAME} fee data`, url, dateModified: newest, isAccessibleForFree: true,
+  description: 'Fees that Columbus-area property management companies publish on their own websites, with the source page and date for every figure. Companies reviewed, not a market average.',
+  creator: { '@type': 'Organization', name: readSiteEnv(import.meta.env).operator },
+  distribution: [['csv', 'text/csv'], ['json', 'application/json']].map(([ext, type]) => ({ '@type': 'DataDownload', encodingFormat: type, contentUrl: new URL(`/fees-data/columbus-pm-fees.${ext}`, Astro.site).href }))
+};
 ---
-<Base title="Property management fees: companies we reviewed" description={`Fees published by ${n} Columbus-area property management companies, side by side with the basis, source and date for every figure. Companies we reviewed, not a market average.`} pageType="fees" crumbs={[{ name: 'Fee comparison' }]}>
+<Base jsonLd={jsonLd} title="Property management fees: companies we reviewed" description={`Fees published by ${n} Columbus-area property management companies, side by side with the basis, source and date for every figure. Companies we reviewed, not a market average.`} pageType="fees" crumbs={[{ name: 'Fee comparison' }]}>
   <h1>Property management fees: companies we reviewed</h1>
   <Banner kind="info" lead="Companies we reviewed, not a market average.">
     This table lists only companies that publish fees on their own websites ({n} of the {N} companies we list). It is not a survey.
