@@ -14,3 +14,9 @@ test('launch:check does not claim the terms gate removes pages while it is off',
   const out = spawnSync('node', ['scripts/launch-check.mjs'], { cwd: new URL('..', import.meta.url), encoding: 'utf8' }).stdout;
   assert.equal(/The terms gate keeps/.test(out), quality.requireReviewedTermsForIndex && /terms-of-service review/.test(out));
 });
+
+test('the corrections queue shows a request with a missing or bad date as overdue', async () => {
+  const { correctionsQueue } = await import('../src/lib/ops.mjs');
+  const [r] = correctionsQueue([{ id: 'r1', received_date: '12/01/2026', type: 'remove', company: 'A' }], '2026-12-27');
+  assert.deepEqual(r.overdue, ['received_date missing or not YYYY-MM-DD']);
+});
