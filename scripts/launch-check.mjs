@@ -34,7 +34,8 @@ for (const w of v.warnings.filter((x) => /placeholder/.test(x))) add('BLOCKER', 
 // 3. Pages that exist, and what the production switches do
 const site = evaluateSite({ today, prod: true });
 const A = analyze(site);
-if (A.terms_gate.removed_pages.length) add('BLOCKER', 'person reading the terms', `The terms gate keeps ${A.terms_gate.removed_pages.length} pages out of the index until the terms reviews above are recorded ${JSON.stringify(A.terms_gate.removed_by_type)}`, 'Same action as the terms-of-service item; re-run npm run report to see the pages return.');
+// removed_pages is what the gate would remove; it only blocks while the switch is on.
+if (A.terms_gate.effective_now && A.terms_gate.removed_pages.length) add('BLOCKER', 'person reading the terms', `The terms gate keeps ${A.terms_gate.removed_pages.length} pages out of the index until the terms reviews above are recorded ${JSON.stringify(A.terms_gate.removed_by_type)}`, 'Same action as the terms-of-service item; re-run npm run report to see the pages return.');
 const min = site.quality.stages.find((s) => s.stage === site.quality.currentStage).minIndexable;
 const built = site.indexable.length;
 if (min !== null && built < min) add('warning', 'owner', `${built} indexable pages (stage ${site.quality.currentStage} minimum ${min})`, 'Owner decides: launch smaller, or add data (see "What unlocks the next page" in npm run report). Do not relax the gates.');
